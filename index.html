@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dillon Djie — AI Systems Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #110f0d;
+    --bg2: #181410;
+    --text: #f0ebe3;
+    --subtle: rgba(240,235,227,0.45);
+    --orange: #e8652a;
+    --orange-glow: rgba(232,101,42,0.15);
+    --border: rgba(240,235,227,0.08);
+    --card: rgba(240,235,227,0.04);
+    --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  html { scroll-behavior:smooth; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+
+  #aurora { position:fixed; inset:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; }
+
+  #spotlight {
+    position:fixed; top:0; left:0; width:500px; height:500px; z-index:-1;
+    pointer-events:none; border-radius:50%;
+    background:radial-gradient(circle, rgba(232,101,42,0.04) 0%, rgba(232,101,42,0.02) 35%, transparent 70%);
+    transform:translate(-50%,-50%); left:-1000px; top:-1000px;
+    transition:opacity 0.4s ease; will-change:transform;
+  }
+
+  .grain {
+    position:fixed; inset:-50%; width:200%; height:200%;
+    z-index:90; pointer-events:none; opacity:0.032;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainShift 1.4s steps(4) infinite;
+  }
+  @keyframes grainShift {
+    0%{transform:translate(0,0)} 25%{transform:translate(-1.5%,1%)} 50%{transform:translate(1%,-1.5%)} 75%{transform:translate(-1%,-0.5%)} 100%{transform:translate(0,0)}
+  }
+
+  #scroll-progress { position:fixed; top:0; left:0; height:2px; width:0%; background:linear-gradient(90deg, var(--orange), #ffa06a); z-index:100; box-shadow:0 0 8px rgba(232,101,42,0.6); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes slideRight { from{transform:scaleX(0);opacity:0} to{transform:scaleX(1);opacity:1} }
+
+  .a1 { animation:fadeUp 0.8s var(--ease-out-strong) both; }
+  .a3 { animation:fadeUp 0.8s 0.55s var(--ease-out-strong) both; }
+  .a4 { animation:fadeUp 0.8s 0.75s var(--ease-out-strong) both; }
+
+  nav { display:flex; align-items:center; justify-content:space-between; padding:22px 56px; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; background:rgba(17,15,13,0.85); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .nav-logo { display:flex; align-items:center; gap:12px; }
+  .nav-mark { width:34px; height:34px; border-radius:8px; background:var(--orange); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; color:white; box-shadow: 0 0 16px rgba(232,101,42,0.4); position:relative; }
+  .nav-mark::after { content:''; position:absolute; inset:0; border-radius:8px; border:1.5px solid var(--orange); animation: navPing 8s 2s cubic-bezier(0.2,0.6,0.35,1) infinite; pointer-events:none; }
+  @keyframes navPing { 0%{transform:scale(1);opacity:0.7} 26%{transform:scale(2);opacity:0} 100%{transform:scale(2);opacity:0} }
+  .nav-name { font-size:15px; font-weight:700; color:var(--text); }
+  .nav-links { display:flex; gap:40px; }
+  .nav-links a { font-size:13px; color:var(--subtle); text-decoration:none; position:relative; padding-bottom:3px; transition:color 0.25s ease; }
+  .nav-links a::after { content:''; position:absolute; left:0; bottom:0; width:100%; height:1px; background:var(--orange); transform:scaleX(0); transform-origin:left center; transition:transform 0.32s cubic-bezier(0.65,0,0.35,1); }
+  .nav-contact { font-size:12px; font-weight:700; letter-spacing:0.5px; color:var(--orange); border:1px solid rgba(232,101,42,0.4); padding:7px 18px; border-radius:5px; box-shadow:0 0 12px var(--orange-glow); transition:box-shadow 0.2s, background 0.2s; text-decoration:none; cursor:pointer; }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-links a:hover { color:var(--text); }
+    .nav-links a:hover::after { transform:scaleX(1); }
+    .nav-contact:hover { background:var(--orange-glow); box-shadow:0 0 24px var(--orange-glow); }
+  }
+
+  .hero { padding:110px 56px 80px; max-width:1160px; margin:0 auto; }
+  .hero-top { display:grid; grid-template-columns:1fr auto; align-items:start; gap:48px; margin-bottom:72px; }
+  .hero-eyebrow { display:flex; align-items:center; gap:12px; margin-bottom:30px; opacity:0; animation:fadeUp 0.6s 0.1s var(--ease-out-strong) both; }
+  .eyebrow-line { width:40px; height:1px; background:var(--orange); transform-origin:left center; animation: lineDraw 0.7s 0.2s cubic-bezier(0.65,0,0.35,1) both; }
+  @keyframes lineDraw { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+  .eyebrow-text { font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--orange); }
+  .hero h1 { font-size:80px; font-weight:900; letter-spacing:-4px; line-height:0.93; color:var(--text); }
+  .hero h1 em { font-style:normal; color:var(--orange); }
+  .word { display:inline-block; clip-path: inset(0 0 100% 0); transform: translateY(0.18em); animation: wordReveal 0.85s cubic-bezier(0.22,1,0.36,1) both; }
+  @keyframes wordReveal { to { clip-path: inset(0 0 -10% 0); transform:translateY(0); } }
+  .hero-right-block { padding-top:12px; min-width:280px; }
+  .hero-quote { font-size:15px; color:var(--subtle); line-height:1.75; border-left:2px solid var(--orange); padding-left:18px; margin-bottom:28px; }
+  .hero-loc { font-size:12px; color:var(--subtle); letter-spacing:0.5px; opacity:0.6; }
+
+  .stats-row { display:grid; grid-template-columns:repeat(3, 1fr); border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); }
+  .stat-cell { padding:28px 24px; border-right:1px solid var(--border); transition:background 0.2s; }
+  .stat-cell:last-child { border-right:none; }
+  @media (hover: hover) and (pointer: fine) {
+    .stat-cell:hover { background:rgba(232,101,42,0.06); }
+  }
+  .stat-n { font-size:44px; font-weight:900; letter-spacing:-2.5px; color:var(--orange); text-shadow:0 0 20px rgba(232,101,42,0.4); }
+  .stat-l { font-size:12px; color:var(--subtle); margin-top:6px; line-height:1.4; }
+
+  .hr-orange { border:none; height:1px; background:linear-gradient(90deg, var(--orange), transparent); width:100%; max-width:1160px; margin:0 auto; transform-origin:left center; animation: slideRight 1s 0.4s var(--ease-out-strong) both; }
+
+  /* .reveal handled by Motion (motion.dev) — no CSS transition here */
+
+  .ticker-wrap {
+    overflow:hidden;
+    border-top:1px solid rgba(240,235,227,0.06);
+    border-bottom:1px solid rgba(240,235,227,0.06);
+    padding:14px 0;
+    margin-bottom:0;
+    mask-image:linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image:linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+  .ticker-track {
+    display:flex; gap:28px; width:max-content;
+    white-space:nowrap;
+  }
+  .ticker-track span {
+    font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase;
+    color:rgba(240,235,227,0.3);
+  }
+  .ticker-track .dot { color:rgba(232,101,42,0.4); font-size:8px; align-self:center; }
+
+  .featured { max-width:1160px; margin:0 auto; padding:64px 56px; }
+  .section-label { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--subtle); margin-bottom:32px; opacity:0.5; }
+  .feat-card { border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--card); display:grid; grid-template-columns:1.1fr 1fr; }
+  .feat-left { padding:44px; border-right:1px solid var(--border); }
+  .feat-badge { display:inline-block; background:var(--orange-glow); color:var(--orange); font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:5px 12px; border-radius:4px; margin-bottom:20px; border:1px solid rgba(232,101,42,0.2); }
+  .feat-title { font-size:36px; font-weight:900; letter-spacing:-1.5px; margin-bottom:14px; line-height:1.05; }
+  .feat-title span { color:var(--orange); }
+  .feat-desc { font-size:14px; color:var(--subtle); line-height:1.75; margin-bottom:24px; }
+  .feat-chips { display:flex; flex-wrap:wrap; gap:7px; }
+  .feat-chip { font-size:11px; font-weight:500; padding:4px 12px; border-radius:4px; background:rgba(240,235,227,0.06); border:1px solid var(--border); color:var(--subtle); }
+  .feat-chip.hot { background:var(--orange-glow); border-color:rgba(232,101,42,0.25); color:var(--orange); }
+  .feat-right { padding:36px; }
+  .live-badge { display:flex; align-items:center; gap:10px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+  .live-dot { width:7px; height:7px; border-radius:50%; background:var(--orange); box-shadow:0 0 6px var(--orange); position:relative; flex-shrink:0; }
+  .live-dot::after { content:''; position:absolute; inset:-1px; border-radius:50%; border:1px solid var(--orange); animation: dotPing 2s cubic-bezier(0.2,0.6,0.35,1) infinite; }
+  @keyframes dotPing { 0%{transform:scale(1);opacity:0.6} 100%{transform:scale(2.5);opacity:0} }
+  .live-text { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--orange); }
+  .uptime-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding:9px 11px; border-radius:6px; background:rgba(232,101,42,0.06); border:1px solid rgba(232,101,42,0.14); }
+  .uptime-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:rgba(240,235,227,0.4); }
+  .uptime-val { font-size:12px; font-weight:700; color:var(--orange); font-variant-numeric:tabular-nums; letter-spacing:0.3px; }
+  .agent-row { display:flex; align-items:center; justify-content:space-between; padding:10px 10px; margin:0 -10px; border-bottom:1px solid rgba(240,235,227,0.04); font-size:12px; position:relative; transition:background 0.25s ease; border-radius:4px; }
+  .agent-row:last-child { border-bottom:none; }
+  .agent-row::before { content:''; position:absolute; left:0; top:15%; bottom:15%; width:2px; background:var(--orange); border-radius:2px; transform:scaleY(0); transform-origin:top center; transition:transform 0.28s cubic-bezier(0.65,0,0.35,1); }
+  @media (hover: hover) and (pointer: fine) {
+    .agent-row:hover { background:rgba(232,101,42,0.05); }
+    .agent-row:hover::before { transform:scaleY(1); }
+  }
+  .a-name { color:rgba(240,235,227,0.7); }
+  .a-model { color:rgba(240,235,227,0.28); font-size:11px; }
+  .a-status-run { color:var(--orange); font-size:11px; font-weight:600; transition:color 0.3s ease; }
+  .a-status-done { color:rgba(240,235,227,0.25); font-size:11px; }
+  .a-status-watch { color:rgba(240,235,227,0.5); font-size:11px; }
+  .a-status-proc { color:#ffb27a; font-size:11px; font-weight:600; }
+  .agent-log { font-size:11px; color:rgba(240,235,227,0.42); padding:7px 10px; margin:2px -10px 0; letter-spacing:0.2px; min-height:0; opacity:0; transform:translateY(-4px); transition:opacity 0.4s ease, transform 0.4s ease; }
+  .agent-log.show { opacity:1; transform:translateY(0); }
+  .agent-log span { color:var(--orange); }
+
+  .projects { max-width:1160px; margin:0 auto; padding:0 56px 64px; }
+  .proj-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .proj-card { border:1px solid var(--border); border-radius:12px; padding:28px; background:var(--card); display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start; cursor:default; position:relative; overflow:hidden; transition:opacity 0.7s ease, transform 0.7s cubic-bezier(0.22,1,0.36,1), border-color 0.25s, background 0.25s; text-decoration:none; color:inherit; transform-style:preserve-3d; will-change:transform; }
+  .proj-card.tilt-active { transition:border-color 0.25s, background 0.25s; }
+  .proj-card::before { content:''; position:absolute; top:-60px; left:-60px; width:240px; height:240px; background:radial-gradient(circle, rgba(232,101,42,0.22), transparent 65%); opacity:0; transition:opacity 0.4s ease; pointer-events:none; }
+  .proj-num-big { font-size:36px; font-weight:900; letter-spacing:-2px; color:rgba(240,235,227,0.1); line-height:1; transition:color 0.35s ease, transform 0.35s cubic-bezier(0.34,1.4,0.64,1); position:relative; z-index:1; }
+  .proj-body { position:relative; z-index:1; }
+  .proj-name { font-size:18px; font-weight:800; letter-spacing:-0.5px; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .proj-link-arrow { font-size:13px; color:var(--orange); opacity:0; transform:translateX(-4px); transition:opacity 0.25s, transform 0.25s; }
+  @media (hover: hover) and (pointer: fine) {
+    .proj-card.in:hover { border-color:rgba(232,101,42,0.3); background:rgba(232,101,42,0.04); }
+    .proj-card:hover::before { opacity:1; }
+    .proj-card:hover .proj-num-big { color:rgba(232,101,42,0.55); transform:scale(1.12); }
+    .proj-card:hover .proj-link-arrow { opacity:1; transform:translateX(0); }
+  }
+  .proj-desc { font-size:13px; color:var(--subtle); line-height:1.65; margin-bottom:14px; }
+  .proj-tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .p-tag { font-size:10px; font-weight:600; letter-spacing:0.5px; padding:3px 9px; border-radius:3px; background:rgba(240,235,227,0.05); color:rgba(240,235,227,0.4); border:1px solid var(--border); }
+  .p-tag.o { background:var(--orange-glow); color:var(--orange); border-color:rgba(232,101,42,0.2); }
+  .p-tag.wip { background:rgba(240,235,227,0.05); color:rgba(240,235,227,0.5); border-color:var(--border); }
+  .proj-card.wip { opacity:0.6; }
+  .proj-card.wip.in { opacity:0.6; }
+  .proj-card.wip .proj-num-big { color:rgba(240,235,227,0.08); }
+  @media (hover: hover) and (pointer: fine) {
+    .proj-card.wip:hover { border-color:var(--border); background:var(--card); }
+    .proj-card.wip:hover::before { opacity:0; }
+    .proj-card.wip:hover .proj-num-big { color:rgba(240,235,227,0.08); transform:none; }
+  }
+
+  .about { max-width:1160px; margin:0 auto; padding:16px 56px 80px; }
+  .about-grid { border-top:1px solid var(--border); padding-top:56px; }
+  .about-statement { font-size:19px; font-weight:400; line-height:1.7; color:rgba(240,235,227,0.85); letter-spacing:-0.2px; }
+  .about-statement strong { color:var(--orange); font-weight:600; }
+
+  .cta { max-width:1160px; margin:0 auto; padding:0 56px 80px; }
+  .cta-inner { background:var(--orange); border-radius:16px; padding:60px 56px; display:flex; align-items:center; justify-content:space-between; gap:48px; position:relative; overflow:hidden; }
+  .cta-inner::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 80% 50%, rgba(255,255,255,0.08), transparent 60%); }
+  .cta-inner::after { content:'DILLON'; position:absolute; right:-20px; top:50%; transform:translateY(-50%); font-size:160px; font-weight:900; letter-spacing:-8px; color:rgba(0,0,0,0.07); white-space:nowrap; pointer-events:none; }
+  .cta-text h2 { font-size:34px; font-weight:900; letter-spacing:-1.5px; color:white; line-height:1.1; }
+  .cta-text p { font-size:13px; color:rgba(255,255,255,0.65); margin-top:8px; }
+  .cta-btn { background:white; color:var(--orange); font-family:inherit; font-size:14px; font-weight:700; padding:14px 28px; border-radius:8px; border:none; cursor:pointer; white-space:nowrap; position:relative; z-index:1; transition:box-shadow 0.2s, transform 100ms var(--ease-out-strong); overflow:hidden; will-change:transform; text-decoration:none; display:inline-block; }
+  .cta-btn:active { transform:scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .cta-btn:hover { box-shadow:0 8px 30px rgba(0,0,0,0.18); }
+  }
+  .ripple { position:absolute; border-radius:50%; background:rgba(232,101,42,0.25); transform:scale(0); pointer-events:none; animation: rippleWave 0.65s ease-out forwards; }
+  @keyframes rippleWave { to { transform:scale(3.2); opacity:0; } }
+
+  .contact { max-width:1160px; margin:0 auto; padding:0 56px 64px; }
+  .contact-inner { }
+  .contact-label { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--subtle); opacity:0.5; margin-bottom:20px; }
+  .contact-desc { font-size:16px; color:var(--subtle); margin-bottom:32px; }
+  .contact-links { display:flex; flex-direction:column; gap:16px; }
+  .contact-link { display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--text); font-size:15px; font-weight:500; transition:color 0.2s; }
+  .contact-link-icon { width:32px; height:32px; border-radius:8px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; color:var(--orange); }
+  @media (hover: hover) and (pointer: fine) {
+    .contact-link:hover { color:var(--orange); }
+  }
+  @media (max-width: 900px) {
+    .contact { padding-left:24px; padding-right:24px; }
+  }
+
+  .colophon { text-align:center; padding:0 56px 40px; font-size:12px; color:rgba(240,235,227,0.2); font-style:italic; letter-spacing:0.5px; }
+
+  footer { text-align:center; padding:28px; font-size:11px; color:rgba(240,235,227,0.22); letter-spacing:1.5px; border-top:1px solid var(--border); }
+  footer a { color:rgba(232,101,42,0.55); text-decoration:none; transition:color 0.2s; }
+  @media (hover: hover) and (pointer: fine) {
+    footer a:hover { color:var(--orange); }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding:18px 24px; }
+    .nav-links { display:none; }
+    .hero { padding:70px 24px 60px; }
+    .hero-top { grid-template-columns:1fr; gap:32px; }
+    .hero h1 { font-size:52px; letter-spacing:-2.5px; }
+    .featured, .projects, .about, .cta { padding-left:24px; padding-right:24px; }
+    .feat-card { grid-template-columns:1fr; }
+    .feat-left { border-right:none; border-bottom:1px solid var(--border); }
+    .proj-grid { grid-template-columns:1fr; }
+    .about-grid { gap:32px; }
+    .stats-row { grid-template-columns:1fr; }
+    .stat-cell { border-right:none; border-bottom:1px solid var(--border); }
+    .stat-cell:last-child { border-bottom:none; }
+    .cta-inner { flex-direction:column; align-items:flex-start; padding:44px 32px; }
+  }
+  @media (max-width: 1100px) and (min-width: 901px) {
+    .proj-grid { grid-template-columns:repeat(2,1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:0.001s !important; animation-iteration-count:1 !important; transition-duration:0.001s !important; }
+    .grain { display:none; }
+    #aurora { display:none; }
+    #spotlight { display:none; }
+    .reveal { opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="aurora"></canvas>
+<div id="spotlight"></div>
+<div class="grain"></div>
+<div id="scroll-progress"></div>
+
+<nav class="a1">
+  <div class="nav-logo">
+    <div class="nav-mark">D</div>
+    <span class="nav-name">Dillon</span>
+  </div>
+  <div class="nav-links">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a class="nav-contact" href="#contact">Get in touch</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="hero-eyebrow">
+        <div class="eyebrow-line"></div>
+        <span class="eyebrow-text">AI Systems Builder · Los Angeles</span>
+      </div>
+      <h1 id="hero-headline">
+        <span class="word" style="animation-delay:0.35s">Building</span><br>
+        <span class="word" style="animation-delay:0.50s">AI</span>
+        <span class="word" style="animation-delay:0.62s">that</span><br>
+        <em class="word" style="animation-delay:0.78s">ships.</em>
+      </h1>
+    </div>
+    <div class="hero-right-block a3">
+      <p class="hero-quote">I build AI products for people who'd never get them otherwise — a church ministry, a real-estate team, my own 24/7 agent infrastructure. Everything here is deployed and in use, not a demo.</p>
+      <div class="hero-loc">Los Angeles, CA</div>
+    </div>
+  </div>
+  <div class="stats-row a4">
+    <div class="stat-cell">
+      <div class="stat-n" data-count="4">0</div>
+      <div class="stat-l">AI products shipped to real users</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-n">5.0★</div>
+      <div class="stat-l">Stagewell App Store rating</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-n">24/7</div>
+      <div class="stat-l">self-hosted agents running live</div>
+    </div>
+  </div>
+</div>
+
+<div class="hr-orange"></div>
+
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker-track">
+    <span>Claude API</span><span class="dot">·</span>
+    <span>Multi-agent</span><span class="dot">·</span>
+    <span>Swift</span><span class="dot">·</span>
+    <span>Gemini Vision</span><span class="dot">·</span>
+    <span>Next.js</span><span class="dot">·</span>
+    <span>Python</span><span class="dot">·</span>
+    <span>Solana</span><span class="dot">·</span>
+    <span>Prisma</span><span class="dot">·</span>
+    <span>Node.js</span><span class="dot">·</span>
+    <span>Discord API</span><span class="dot">·</span>
+    <span>Cron Automation</span><span class="dot">·</span>
+    <span>Railway</span><span class="dot">·</span>
+    <span>Memory Systems</span><span class="dot">·</span>
+  </div>
+</div>
+
+<div class="featured" id="work">
+  <div class="section-label reveal">Live Infrastructure</div>
+  <div class="feat-card reveal">
+    <div class="feat-left">
+      <div class="feat-badge">Self-Hosted Setup</div>
+      <h2 class="feat-title">Open<span>Claw</span></h2>
+      <p class="feat-desc">OpenClaw is an open-source AI agent platform. I run my own self-hosted instance — configuring multi-agent pipelines, memory systems, cron scheduling, Discord integration, and adversarial verification workflows. The system runs 24/7 as personal AI infrastructure I designed and operate.</p>
+      <div class="feat-chips">
+        <span class="feat-chip hot">Claude API</span>
+        <span class="feat-chip hot">Multi-agent</span>
+        <span class="feat-chip">Node.js</span>
+        <span class="feat-chip">Memory Systems</span>
+        <span class="feat-chip">Discord</span>
+        <span class="feat-chip">Cron</span>
+      </div>
+    </div>
+    <div class="feat-right">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span class="live-text">Live Right Now</span>
+      </div>
+      <div class="uptime-row">
+        <span class="uptime-label">Uptime</span>
+        <span class="uptime-val" id="uptime-val">—</span>
+      </div>
+      <div id="agent-list">
+        <div class="agent-row"><span class="a-name">audit-fixes-opus</span><span class="a-model">opus-4-8</span><span class="a-status-run" data-base="run">● Running</span></div>
+        <div class="agent-row"><span class="a-name">parcel-pr-monitor</span><span class="a-model">haiku-4-5</span><span class="a-status-watch" data-base="watch">◐ Watching</span></div>
+        <div class="agent-row"><span class="a-name">stagewell-cron</span><span class="a-model">haiku-4-5</span><span class="a-status-run" data-base="run">● Running</span></div>
+        <div class="agent-row"><span class="a-name">daily-summary</span><span class="a-model">sonnet-4-6</span><span class="a-status-done" data-base="done">✓ Done</span></div>
+        <div class="agent-row"><span class="a-name">memory-cron</span><span class="a-model">haiku-4-5</span><span class="a-status-done" data-base="done">✓ Done</span></div>
+      </div>
+      <div class="agent-log" id="agent-log"></div>
+    </div>
+  </div>
+</div>
+
+<div class="projects" id="impact">
+  <div class="section-label reveal">All Projects</div>
+  <div class="proj-grid">
+    <a class="proj-card reveal" href="https://apps.apple.com/us/app/stagewell-virtual-staging-ai/id6757572170" target="_blank" rel="noopener noreferrer">
+      <div class="proj-num-big">01</div>
+      <div class="proj-body">
+        <div class="proj-name">Stagewell <span class="proj-link-arrow">↗ App Store</span></div>
+        <div class="proj-desc">AI-powered virtual staging iOS app on the App Store. Upload an empty room, choose a style, get a market-ready listing photo in minutes. Built with Gemini Vision AI, Swift, subscription model. Rated 5.0 stars by real users.</div>
+        <div class="proj-tags"><span class="p-tag o">Swift</span><span class="p-tag">iOS</span><span class="p-tag">Gemini Vision</span><span class="p-tag o">App Store</span></div>
+      </div>
+    </a>
+    <div class="proj-card reveal">
+      <div class="proj-num-big">02</div>
+      <div class="proj-body">
+        <div class="proj-name">Parcel</div>
+        <div class="proj-desc">Real estate lead PM with multi-source aggregation and AI enrichment. First client: Sono. Next.js 16, Prisma, Postgres, Railway-deployed.</div>
+        <div class="proj-tags"><span class="p-tag">Next.js</span><span class="p-tag">Prisma</span><span class="p-tag">Railway</span></div>
+      </div>
+    </div>
+    <a class="proj-card reveal" href="https://axisexpenses.vibecode.run/" target="_blank" rel="noopener noreferrer">
+      <div class="proj-num-big">03</div>
+      <div class="proj-body">
+        <div class="proj-name">Axis Expenses <span class="proj-link-arrow">↗ Live</span></div>
+        <div class="proj-desc">Receipt and reimbursement tracker for Axis College Ministry, City Blessing Church. Pro-bono nonprofit tool. Real community impact, zero friction.</div>
+        <div class="proj-tags"><span class="p-tag o">Nonprofit</span><span class="p-tag o">Community</span></div>
+      </div>
+    </a>
+    <div class="proj-card reveal">
+      <div class="proj-num-big">04</div>
+      <div class="proj-body">
+        <div class="proj-name">SemiTrade</div>
+        <div class="proj-desc">Python-based crypto and DeFi trading system. Automated trading engine with strategy backtesting, signal generation, and risk management. Built for speed, precision, and live market execution.</div>
+        <div class="proj-tags"><span class="p-tag">Python</span><span class="p-tag">DeFi</span><span class="p-tag">Trading</span><span class="p-tag">Backtesting</span></div>
+      </div>
+    </div>
+    <div class="proj-card wip reveal">
+      <div class="proj-num-big">05</div>
+      <div class="proj-body">
+        <div class="proj-name">Meter</div>
+        <div class="proj-desc">A personal finance tracker currently in development. Built to make spending awareness effortless.</div>
+        <div class="proj-tags"><span class="p-tag wip">In Progress</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="about" id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="section-label reveal">About</div>
+      <p class="about-statement">I learned to build with AI from day one — it's not a tool I adopted, it's how I've always worked. That lets me ship fast: a virtual staging app on the App Store, a lead system for a real-estate team, an expense tracker I built free for my church's college ministry. I run my own self-hosted agent infrastructure 24/7, so I know where AI actually helps and where it gets in the way. My edge is knowing exactly where that seam belongs — <strong>AI handles what it's better at, so people can focus on what they're better at.</strong></p>
+    </div>
+  </div>
+</div>
+
+<div class="cta">
+  <div class="cta-inner reveal" id="cta-section">
+    <div class="cta-text">
+      <h2>Let's build something<br>that actually matters.</h2>
+      <p>Client work, collaborations, or just a good idea — I read everything. Los Angeles, or anywhere with a timezone.</p>
+    </div>
+    <a class="cta-btn" id="cta-btn" href="mailto:dilldjie@gmail.com">Email me →</a>
+  </div>
+</div>
+
+<section class="contact" id="contact">
+  <div class="contact-inner reveal">
+    <div class="contact-label">Say hi</div>
+    <p class="contact-desc">Open to client work, collaborations, and interesting problems.</p>
+    <div class="contact-links">
+      <a href="mailto:dilldjie@gmail.com" class="contact-link">
+        <span class="contact-link-icon">✉</span>
+        <span>dilldjie@gmail.com</span>
+      </a>
+      <a href="https://github.com/pykled" target="_blank" rel="noopener" class="contact-link">
+        <span class="contact-link-icon">⌘</span>
+        <span>github.com/pykled</span>
+      </a>
+      <a href="https://www.linkedin.com/in/dillondjie/" target="_blank" rel="noopener" class="contact-link">
+        <span class="contact-link-icon">in</span>
+        <span>linkedin.com/in/dillondjie</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="colophon">Written by Claude, directed by Dillon. That's the whole point.</div>
+
+<footer>© 2026 Dillon Djie · Los Angeles · <a href="mailto:dilldjie@gmail.com">Built with Claude</a></footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Aurora canvas ---------- */
+  var canvas = document.getElementById('aurora');
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var blobs = [
+    { x:0.20, y:0.25, r:0.55, hue:'232,101,42',  a:0.055, vx:0.00016, vy:0.00011, ph:0.0 },
+    { x:0.80, y:0.65, r:0.65, hue:'240,150,60',  a:0.040, vx:-0.00013, vy:0.00009, ph:2.1 },
+    { x:0.50, y:0.95, r:0.70, hue:'200,80,40',   a:0.035, vx:0.00010, vy:-0.00013, ph:4.2 }
+  ];
+  var t = 0;
+  function drawAurora(){
+    t += 1;
+    ctx.clearRect(0,0,W,H);
+    for (var i=0;i<blobs.length;i++){
+      var b = blobs[i];
+      var cx = (b.x + Math.sin(t*b.vx + b.ph) * 0.10) * W;
+      var cy = (b.y + Math.cos(t*b.vy + b.ph) * 0.08) * H;
+      var r  = b.r * Math.max(W,H) * (1 + Math.sin(t*0.0008 + b.ph)*0.05);
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, 'rgba(' + b.hue + ',' + b.a + ')');
+      g.addColorStop(0.55, 'rgba(' + b.hue + ',' + (b.a*0.4).toFixed(4) + ')');
+      g.addColorStop(1, 'rgba(' + b.hue + ',0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,W,H);
+    }
+    requestAnimationFrame(drawAurora);
+  }
+  if (!reduceMotion) requestAnimationFrame(drawAurora);
+
+  /* ---------- Stat counters ---------- */
+  function easeOutCubic(x){ return 1 - Math.pow(1 - x, 3); }
+  function animateCount(el, target, suffix, duration, delay){
+    setTimeout(function(){
+      var start = null;
+      function step(ts){
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / duration, 1);
+        el.textContent = Math.round(easeOutCubic(p) * target) + (p === 1 ? suffix : '');
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }, delay);
+  }
+  document.querySelectorAll('.stat-n[data-count]').forEach(function(el, i){
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    var suffix = el.getAttribute('data-suffix') || '';
+    if (reduceMotion) { el.textContent = target + suffix; return; }
+    animateCount(el, target, suffix, 1300, 950 + i * 150);
+  });
+
+  /* ---------- Scroll progress ---------- */
+  var bar = document.getElementById('scroll-progress');
+  function updateBar(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? (window.scrollY / max) * 100 : 0;
+    bar.style.width = p + '%';
+  }
+  window.addEventListener('scroll', updateBar, { passive:true });
+  updateBar();
+
+  /* ---------- Reveal on scroll handled by Motion (see module script) ---------- */
+
+  /* ---------- CTA ripple ---------- */
+  var btn = document.getElementById('cta-btn');
+  function spawnRipple(e){
+    var rect = btn.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height);
+    var r = document.createElement('span');
+    r.className = 'ripple';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size/2) + 'px';
+    r.style.top  = (e.clientY - rect.top  - size/2) + 'px';
+    btn.appendChild(r);
+    setTimeout(function(){ r.remove(); }, 700);
+  }
+  btn.addEventListener('mouseenter', spawnRipple);
+  btn.addEventListener('click', spawnRipple);
+
+  /* =========================================================
+     A. 3D card tilt on project cards
+     ========================================================= */
+  if (!reduceMotion) {
+    var MAX_TILT = 8;
+    document.querySelectorAll('.proj-card').forEach(function(card){
+      var frame = null, targetX = 0, targetY = 0;
+      function apply(){
+        frame = null;
+        card.style.transform = 'perspective(800px) rotateX(' + targetY.toFixed(2) + 'deg) rotateY(' + targetX.toFixed(2) + 'deg)';
+      }
+      card.addEventListener('mousemove', function(e){
+        var rect = card.getBoundingClientRect();
+        var px = (e.clientX - rect.left) / rect.width;
+        var py = (e.clientY - rect.top) / rect.height;
+        targetX = (px - 0.5) * 2 * MAX_TILT;
+        targetY = -(py - 0.5) * 2 * MAX_TILT;
+        card.classList.add('tilt-active');
+        if (!frame) frame = requestAnimationFrame(apply);
+      });
+      card.addEventListener('mouseleave', function(){
+        if (frame) { cancelAnimationFrame(frame); frame = null; }
+        card.classList.remove('tilt-active');
+        card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+        setTimeout(function(){ card.style.transform = ''; }, 450);
+      });
+    });
+  }
+
+  /* =========================================================
+     B. Cursor spotlight
+     ========================================================= */
+  var spotlight = document.getElementById('spotlight');
+  if (!reduceMotion && spotlight) {
+    var sx = window.innerWidth / 2, sy = window.innerHeight / 2;
+    var dx = sx, dy = sy, sframe = null;
+    function moveSpot(){
+      sframe = null;
+      dx += (sx - dx) * 0.18;
+      dy += (sy - dy) * 0.18;
+      spotlight.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) translate(-50%,-50%)';
+      if (Math.abs(sx - dx) > 0.5 || Math.abs(sy - dy) > 0.5) {
+        sframe = requestAnimationFrame(moveSpot);
+      }
+    }
+    window.addEventListener('mousemove', function(e){
+      sx = e.clientX; sy = e.clientY;
+      if (!sframe) sframe = requestAnimationFrame(moveSpot);
+    }, { passive:true });
+  }
+
+  /* =========================================================
+     C. Live interactive agent feed
+     ========================================================= */
+  // C1. Uptime counter — from Feb 22, 2026 00:00:00 UTC
+  var uptimeEl = document.getElementById('uptime-val');
+  var START_MS = Date.UTC(2026, 1, 22, 0, 0, 0); // Feb 22, 2026
+  function tickUptime(){
+    var now = Date.now();
+    var diff = Math.max(0, Math.floor((now - START_MS) / 1000));
+    var d = Math.floor(diff / 86400);
+    var h = Math.floor((diff % 86400) / 3600);
+    var m = Math.floor((diff % 3600) / 60);
+    var s = diff % 60;
+    if (uptimeEl) uptimeEl.textContent = d + 'd ' + h + 'h ' + m + 'm ' + s + 's';
+  }
+  tickUptime();
+  setInterval(tickUptime, 1000);
+
+  // C2. Random status flicker on a "Running" agent row
+  if (!reduceMotion) {
+    var runningStatuses = Array.prototype.slice.call(
+      document.querySelectorAll('#agent-list .a-status-run[data-base="run"]')
+    );
+    setInterval(function(){
+      if (!runningStatuses.length) return;
+      var idx = Math.floor(Math.random() * runningStatuses.length);
+      var el = runningStatuses[idx];
+      if (el.dataset.flicker === '1') return;
+      el.dataset.flicker = '1';
+      var original = el.textContent;
+      el.textContent = '● Processing';
+      el.classList.remove('a-status-run');
+      el.classList.add('a-status-proc');
+      setTimeout(function(){
+        el.textContent = original;
+        el.classList.remove('a-status-proc');
+        el.classList.add('a-status-run');
+        el.dataset.flicker = '0';
+      }, 800);
+    }, 4000);
+  }
+
+  // C3. Subtle transient log lines
+  if (!reduceMotion) {
+    var logEl = document.getElementById('agent-log');
+    var logMessages = [
+      'memory checkpoint saved',
+      'context pruned',
+      'cron triggered',
+      'agent spawned',
+      'verification passed',
+      'session archived'
+    ];
+    var logIdx = 0;
+    setInterval(function(){
+      if (!logEl || logEl.classList.contains('show')) return;
+      var msg = logMessages[logIdx % logMessages.length];
+      logIdx++;
+      logEl.innerHTML = '<span>&#8627;</span> ' + msg;
+      logEl.classList.add('show');
+      setTimeout(function(){ logEl.classList.remove('show'); }, 3000);
+    }, 8000);
+  }
+
+  /* =========================================================
+     D. Magnetic CTA button
+     ========================================================= */
+  var ctaSection = document.getElementById('cta-section');
+  if (!reduceMotion && ctaSection && btn) {
+    var RADIUS = 100, MAX_PULL = 12;
+    var mTargetX = 0, mTargetY = 0, mCurX = 0, mCurY = 0, mFrame = null;
+    function magnetLoop(){
+      mCurX += (mTargetX - mCurX) * 0.15;
+      mCurY += (mTargetY - mCurY) * 0.15;
+      btn.style.transform = 'translate(' + mCurX.toFixed(2) + 'px,' + mCurY.toFixed(2) + 'px)';
+      if (Math.abs(mTargetX - mCurX) > 0.1 || Math.abs(mTargetY - mCurY) > 0.1) {
+        mFrame = requestAnimationFrame(magnetLoop);
+      } else {
+        mFrame = null;
+      }
+    }
+    ctaSection.addEventListener('mousemove', function(e){
+      var rect = btn.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var ddx = e.clientX - cx;
+      var ddy = e.clientY - cy;
+      var dist = Math.sqrt(ddx*ddx + ddy*ddy);
+      if (dist < RADIUS) {
+        var pull = (1 - dist / RADIUS);
+        mTargetX = ddx * pull;
+        mTargetY = ddy * pull;
+        mTargetX = Math.max(-MAX_PULL, Math.min(MAX_PULL, mTargetX));
+        mTargetY = Math.max(-MAX_PULL, Math.min(MAX_PULL, mTargetY));
+      } else {
+        mTargetX = 0; mTargetY = 0;
+      }
+      if (!mFrame) mFrame = requestAnimationFrame(magnetLoop);
+    });
+    ctaSection.addEventListener('mouseleave', function(){
+      mTargetX = 0; mTargetY = 0;
+      if (!mFrame) mFrame = requestAnimationFrame(magnetLoop);
+    });
+  }
+})();
+</script>
+
+<script type="module">
+  import { animate, scroll, inView, stagger } from 'https://cdn.jsdelivr.net/npm/motion@12/+esm'
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  function setup() {
+    if (!reduceMotion) {
+      /* ---------- Spring reveals for generic .reveal elements ---------- */
+      inView('.reveal', ({ target }) => {
+        if (target.classList.contains('proj-card')) return
+        animate(target, { opacity: [0, 1], y: [24, 0] }, {
+          type: 'spring', stiffness: 280, damping: 22, delay: 0
+        })
+      }, { amount: 0.15 })
+
+      /* ---------- Staggered project card reveals ---------- */
+      inView('.proj-grid', ({ target }) => {
+        const cards = Array.from(target.querySelectorAll('.proj-card'))
+        cards.forEach((card, i) => {
+          const targetOpacity = card.classList.contains('wip') ? 0.6 : 1
+          animate(card, { opacity: [0, targetOpacity], y: [32, 0] }, {
+            type: 'spring', stiffness: 260, damping: 24,
+            delay: i * 0.1
+          })
+          card.classList.add('in')
+        })
+      }, { amount: 0.1 })
+
+      /* ---------- Hero scroll parallax ---------- */
+      const heroEl = document.querySelector('.hero')
+      if (heroEl) {
+        scroll(
+          animate(heroEl, { y: [0, -60], opacity: [1, 0.4] }),
+          { target: heroEl, offset: ['start start', 'end start'] }
+        )
+      }
+
+      /* ---------- Tech-stack ticker (infinite marquee) ---------- */
+      const track = document.getElementById('ticker-track')
+      if (track) {
+        const clone = track.cloneNode(true)
+        track.parentElement.appendChild(clone)
+        const totalWidth = track.scrollWidth
+        animate(
+          [track, clone],
+          { x: [0, -totalWidth] },
+          { duration: 30, repeat: Infinity, ease: 'linear', repeatType: 'loop' }
+        )
+      }
+    } else {
+      /* Reduced motion: show everything, no animation */
+      document.querySelectorAll('.reveal').forEach(el => {
+        el.style.opacity = el.classList.contains('wip') ? '0.6' : '1'
+        el.style.transform = 'none'
+        if (el.classList.contains('proj-card')) el.classList.add('in')
+      })
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup)
+  } else {
+    setup()
+  }
+</script>
+</body>
+</html>
